@@ -1,0 +1,9 @@
+node_modules
+.next
+.vercel
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.bachs-live-key
+.bachs-webhook-secret
