@@ -20,13 +20,19 @@ function isSounding(v: unknown): v is Sounding {
     typeof o.owner === "string" &&
     typeof o.repo === "string" &&
     typeof o.score === "number" &&
-    (o.label === "Docked" || o.label === "Underway" || o.label === "Drifting" || o.label === "Vapor")
+    (o.label === "Docked" ||
+      o.label === "Underway" ||
+      o.label === "Drifting" ||
+      o.label === "Vapor")
   );
 }
 
 function merge(list: Sounding[], item: Sounding): Sounding[] {
   const key = `${item.owner}/${item.repo}`.toLowerCase();
-  return [item, ...list.filter((s) => `${s.owner}/${s.repo}`.toLowerCase() !== key)].slice(0, MAX);
+  return [item, ...list.filter((s) => `${s.owner}/${s.repo}`.toLowerCase() !== key)].slice(
+    0,
+    MAX,
+  );
 }
 
 async function runtimeCache(): Promise<{
