@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0e0c;
+  --color-cream: #e8e1d1;
+  --color-cream-dim: #c9c1ae;
+  --color-rust: #b4453a;
+  --color-sea: #3d8b7a;
+  --color-underway: #3b6b9a;
+  --color-drift: #c4a35a;
+  --color-line: #2a322c;
+  --color-panel: #121612;
+  --font-display: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background: #0b0e0c;
+  color: #e8e1d1;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  background-color: #0b0e0c;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(61, 139, 122, 0.12), transparent 50%),
+    linear-gradient(rgba(232, 225, 209, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 225, 209, 0.035) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+}
+
+::selection {
+  background: #3d8b7a;
+  color: #0b0e0c;
+}
+
+:focus-visible {
+  outline: 2px solid #e8e1d1;
+  outline-offset: 3px;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.hairline {
+  border-color: rgba(232, 225, 209, 0.14);
+}
