@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-5 pb-24 pt-10">
@@ -7,7 +9,7 @@ export default function HomePage() {
         Public scan is free. Watch is $9/mo if you already shipped.
       </p>
       <p className="mt-8">
-        <a href="/#pricing" className="text-sea underline underline-offset-4">Pricing</a>
+        <Link href="/#pricing" className="text-sea underline underline-offset-4">Pricing</Link>
       </p>
     </div>
   );

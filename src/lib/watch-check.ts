@@ -1,4 +1,5 @@
 import { joinCheckoutUrl, probeCanary } from "./canary";
+import { assertSafePublicUrl } from "./safe-url";
 import { isValidLiveHomepage } from "./score";
 import { scanRepo } from "./scan";
 import {
@@ -81,13 +82,20 @@ async function collectCheck(watch: Watch): Promise<WatchCheckSnapshot> {
   };
 }
 
-async function postWatchWebhook(
+export async function postWatchWebhook(
   watch: Watch,
   snapshot: WatchCheckSnapshot,
   reasons: string[],
 ): Promise<void> {
   const url = watch.webhookUrl;
   if (!url) return;
+  let safeUrl: URL;
+  try {
+    safeUrl = await assertSafePublicUrl(url);
+  } catch {
+    console.log("[keel watch] webhook blocked by SSRF policy", { host: webhookPrefix(url) });
+    return;
+  }
   const payload = {
     event: "keel.watch.alert",
     owner: watch.owner,
@@ -104,8 +112,9 @@ async function postWatchWebhook(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(url, {
+    const res = await fetch(safeUrl.toString(), {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
         "User-Agent": "KeelWatch/1.0",

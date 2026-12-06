@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { watchLimitForPlan, type Plan } from "./plans";
+import { isValidPublicWebhookUrl } from "./safe-url";
 import type { Launch } from "./blockers";
 
 export type CanaryStatus = "ok" | "fail" | "skip";
@@ -243,14 +244,7 @@ export function normalizeCheckoutPath(raw?: string | null): string | undefined {
 
 export function normalizeWebhookUrl(raw?: string | null): string | undefined {
   const trimmed = raw?.trim();
-  if (!trimmed) return undefined;
-  let url: URL;
-  try {
-    url = new URL(trimmed);
-  } catch {
-    return undefined;
-  }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-  if (trimmed.length > 2000) return undefined;
-  return url.toString();
+  if (!trimmed || trimmed.length > 2000) return undefined;
+  if (!isValidPublicWebhookUrl(trimmed)) return undefined;
+  return new URL(trimmed).toString();
 }

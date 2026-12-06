@@ -1,3 +1,5 @@
+import { assertSafePublicUrl } from "./safe-url";
+
 const UA = "KeelBot/1.0";
 const TIMEOUT_MS = 8000;
 const BODY_CAP = 80_000;
@@ -72,7 +74,8 @@ export async function probeCanary(url: string): Promise<"ok" | "fail"> {
   try {
     let current = url;
     for (let hop = 0; hop < MAX_HOPS; hop++) {
-      const res = await fetch(current, {
+      const safeUrl = await assertSafePublicUrl(current);
+      const res = await fetch(safeUrl.toString(), {
         method: "GET",
         redirect: "manual",
         signal: controller.signal,
@@ -102,7 +105,7 @@ export async function probeCanary(url: string): Promise<"ok" | "fail"> {
       if (classified === "ok") return "ok";
 
       if (res.status >= 300 && res.status < 400 && location) {
-        current = new URL(location, current).toString();
+        current = new URL(location, safeUrl).toString();
         continue;
       }
       return "fail";

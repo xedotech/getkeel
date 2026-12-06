@@ -1,6 +1,9 @@
+import { assertSafePublicUrl } from "./safe-url";
+
 const UA = "KeelBot/1.0";
 const API = "https://api.github.com";
 const REVALIDATE = 300;
+const HOMEPAGE_MAX_HOPS = 5;
 
 export type GithubRepo = {
   name: string;
@@ -194,14 +197,32 @@ export async function probeHomepage(url: string): Promise<"ok" | "fail"> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "User-Agent": UA },
-      cache: "no-store",
-    });
-    return res.status >= 200 && res.status < 300 ? "ok" : "fail";
+    let current = url;
+    for (let hop = 0; hop <= HOMEPAGE_MAX_HOPS; hop++) {
+      const safeUrl = await assertSafePublicUrl(current);
+      const res = await fetch(safeUrl.toString(), {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { "User-Agent": UA },
+        cache: "no-store",
+      });
+      try {
+        await res.body?.cancel();
+      } catch {
+        /* ignore */
+      }
+      if (res.status >= 200 && res.status < 300) {
+        return "ok";
+      }
+      const location = res.headers.get("location");
+      if (res.status >= 300 && res.status < 400 && location && hop < HOMEPAGE_MAX_HOPS) {
+        current = new URL(location, safeUrl).toString();
+        continue;
+      }
+      return "fail";
+    }
+    return "fail";
   } catch {
     return "fail";
   } finally {

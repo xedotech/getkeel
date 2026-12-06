@@ -14,6 +14,7 @@ coverage
 next-env.d.ts
 .bin
 .env*
+!.env.example
 
 .bachs-live-key
 .bachs-webhook-secret

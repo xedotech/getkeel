@@ -17,9 +17,9 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
           <Link href="/method" className="hover:text-cream">
             Method
           </Link>
-          <a href="/#pricing" className="hover:text-cream">
+          <Link href="/#pricing" className="hover:text-cream">
             Pricing
-          </a>
+          </Link>
           <Suspense fallback={<span className="inline-block h-7 w-16" aria-hidden="true" />}>
             <AuthNav />
           </Suspense>

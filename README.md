@@ -10,9 +10,9 @@ Not a chat. Public GitHub plus a homepage GET. No private repos. Sign in is GitH
 
 ## Local run
 
-Node 20.9+. From this directory: `bun install`, then `bun run dev`. Production: `bun run build` then `bun run start`.
+Node 20.9+. From this directory: `npm install` (or `bun install`), then `npm run dev` (or `bun run dev`). Production: `npm run build` then `npm run start`.
 
-No database. Optional env vars — copy `.env.example`.
+No database. Optional env vars — copy `.env.example` to `.env.local` (never commit `.env*` files).
 
 Optional `GITHUB_TOKEN` on the server raises GitHub REST rate limits. Optional `NEXT_PUBLIC_APP_URL` sets the public origin for badges and the Action snippet (production: https://getkeel.vercel.app).
 
@@ -43,3 +43,7 @@ Logic lives in `src/lib/score.ts`. P0 blockers live in `src/lib/blockers.ts` (pu
 - /api/watches Watch CRUD (auth)
 - /api/cron/watches daily Watch checks
 - /method scoring + Watch + blockers explained
+
+## Security
+
+Outbound homepage probes, checkout canary probes, and watch alert webhooks enforce SSRF validation (`src/lib/safe-url.ts`), bounded manual redirects, and strict Host-header sanitization (`src/lib/host.ts`). See [SECURITY.md](./SECURITY.md) for details and vulnerability reporting.
